@@ -41,4 +41,7 @@
   ## Terminal 2 - Frontend
   cd llm-frontend-python && python3 app.py
   
+* To install dependencies
+* pip install -r requirements.txt
+
   ## Open http://localhost:5000 
