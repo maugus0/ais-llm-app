@@ -11,6 +11,26 @@ from app.dto.sentiment_response import SentimentResponse
 from app.dto.summary_response import SummaryResponse
 
 
+def _fix_trailing_bracket(s: str) -> Optional[str]:
+    """If LLM returns object with wrong closing bracket (e.g. ] instead of }), fix it."""
+    if not s or not s.strip().startswith("{"):
+        return None
+    s = s.strip()
+    if s.endswith("]"):
+        return s[:-1] + "}"
+    return None
+
+
+def _fix_truncated_object(s: str) -> Optional[str]:
+    """If JSON object is truncated (e.g. ends after a string value), try to close it."""
+    if not s or not s.strip().startswith("{"):
+        return None
+    s = s.strip()
+    if s.endswith('"') or s.endswith("'"):
+        return s + "}"
+    return None
+
+
 class AIService:
     def __init__(self, http_client: Optional[httpx.Client] = None):
         self.http_client = http_client or httpx.Client(timeout=120.0)
@@ -85,8 +105,22 @@ class AIService:
         cleaned = re.sub(r"^```\s*", "", cleaned)
         cleaned = re.sub(r"\s*```$", "", cleaned)
         cleaned = cleaned.strip()
+
+        # Try to parse; if it fails, try to fix common LLM JSON mistakes
+        data = None
+        for attempt in [cleaned, _fix_trailing_bracket(cleaned), _fix_truncated_object(cleaned)]:
+            if attempt is None:
+                continue
+            try:
+                data = json.loads(attempt)
+                break
+            except json.JSONDecodeError:
+                continue
+
+        if data is None:
+            raise RuntimeError(f"Failed to parse AI response as JSON: {raw}")
+
         try:
-            data = json.loads(cleaned)
             return model_class(**data)
         except Exception as e:
             raise RuntimeError(f"Failed to parse AI response as JSON: {raw}") from e

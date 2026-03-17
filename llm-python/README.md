@@ -49,10 +49,17 @@
   - POST /api/ai/summarize - Text summarization
   - POST /api/ai/intent - Intent detection
   
+  # Prerequisites (required for AI endpoints)
+  - Ollama must be running and a model must be available.
+  - Install: https://ollama.com
+  - Start Ollama, then pull the default model:
+      ollama pull gemma3:270m
+  - Or set OLLAMA_MODEL to a model you have (e.g. llama3.2, mistral).
+
   # Running
   cd llm-python
+  python3 -m venv venv && source venv/bin/activate
   pip install -r requirements.txt
-  python3 -m uvicorn app.main:app --port 8080 --reload
+  uvicorn app.main:app --port 8080 --reload
 
-  Swagger UI is at http://localhost:8080/swagger-ui.html (same Ollama
-  requirement: http://localhost:11434 with gemma:2b).
+  Swagger UI: http://localhost:8080/swagger-ui.html

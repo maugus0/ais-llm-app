@@ -35,13 +35,18 @@
   - XSS prevention via escapeHtml() on all dynamic content
   
   # To run:
-  ## Terminal 1 - Backend
-  cd llm-python && python3 -m uvicorn app.main:app --port 8080 --reload
-  
-  ## Terminal 2 - Frontend
-  cd llm-frontend-python && python3 app.py
-  
-* To install dependencies
-* pip install -r requirements.txt
+  ## 1. Create venv and install dependencies (once per project)
+  python3 -m venv venv
+  source venv/bin/activate   # On Windows: venv\Scripts\activate
+  pip install -r requirements.txt
 
-  ## Open http://localhost:5000 
+  ## Terminal 1 - Backend
+  cd llm-python && source venv/bin/activate && python -m uvicorn app.main:app --port 8080 --reload
+
+  ## Terminal 2 - Frontend (pick one)
+  ./run.sh
+  # or, with venv already created:  venv/bin/python app.py
+
+  (If `python app.py` still fails with "No module named 'flask'", your shell may be using system Python; use `venv/bin/python app.py` or `./run.sh`.)
+
+  ## Open http://localhost:5005 
